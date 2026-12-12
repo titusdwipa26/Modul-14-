@@ -40,7 +40,7 @@ class EmployeeSeeder extends Seeder
         ]);
 
         Employee::factory()
-            ->count(10)
+            ->count(200)
             ->recycle(Position::all())
             ->create();
 

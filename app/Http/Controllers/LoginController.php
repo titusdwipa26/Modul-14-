@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class LoginController extends Controller
 {
@@ -16,24 +17,21 @@ class LoginController extends Controller
 
 public function authenticate(Request $request)
 {
-    $messages = [
-        'required' => ':Attribute harus diisi.',
-        'email' => 'Isi :attribute dengan format yang benar',
-    ];
-
     $credentials = $request->validate([
-        'email' => 'required|email',
-        'password' => 'required',
-    ], $messages);
+        'email' => ['required', 'email'],
+        'password' => ['required'],
+    ]);
 
     if (Auth::attempt($credentials, $request->boolean('remember'))) {
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home'));
+        Alert::toast('Selamat datang, ' . Auth::user()->name, 'success');
+
+        return redirect()->intended('employees');
     }
 
     return back()->withErrors([
-        'email' => 'Email atau password salah.',
+        'email' => 'The provided credentials do not match our records.',
     ])->onlyInput('email');
 }
 
@@ -46,6 +44,4 @@ public function logout(Request $request)
 
     return redirect()->route('login');
 }
-
-
 }
